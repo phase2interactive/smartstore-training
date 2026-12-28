@@ -1,3 +1,9 @@
+> [!WARNING]
+> **Educational use only. This repository is unsuitable for production deployment.**
+>
+> Training starts from [Smartstore 6.4.0](https://github.com/smartstore/Smartstore/releases/tag/6.4.0). Keep `main` clean and follow the [training workflow](CONTRIBUTING.md) for every exercise.
+> Never commit proprietary QT documentation, instructor answer keys, credentials, or completed exercise solutions.
+
 <p align="center">
 	<a href="https://www.smartstore.com" target="_blank" rel="noopener noreferrer">
 		<img src="assets/smartstore-icon-whitebg.png" alt="Smartstore" width="120">

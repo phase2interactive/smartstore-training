@@ -1,3 +1,30 @@
+## Training workflow
+
+Keep proprietary QT documentation, instructor answer keys, credentials, and completed exercise solutions outside this public checkout. Check staged changes with `git diff --cached` before every commit.
+
+For a new clone, run these commands once with Git and GitHub CLI installed.
+
+```sh
+git clone https://github.com/phase2interactive/smartstore-training.git
+cd smartstore-training
+git remote add upstream https://github.com/smartstore/Smartstore.git
+git remote set-url --push upstream DISABLED
+git config remote.pushDefault origin
+git config push.default current
+gh repo set-default phase2interactive/smartstore-training
+```
+
+Start each feature with `git fetch origin` and `git switch --no-track -c training/example origin/main`. Replace `example` with your topic. After committing public-safe changes, run
+
+```sh
+git push -u origin HEAD
+gh pr create --repo phase2interactive/smartstore-training --base main --head training/example
+```
+
+In the browser, verify the base is **phase2interactive/smartstore-training → main** before submitting. Never send training work to upstream. Keep exercise changes off the clean baseline.
+
+The original Smartstore contribution guide follows for attribution and reference.
+
 # How to contribute
 One of the easiest ways to contribute is to participate in discussions on GitHub issues. You can also contribute by submitting pull requests with code changes.
 
