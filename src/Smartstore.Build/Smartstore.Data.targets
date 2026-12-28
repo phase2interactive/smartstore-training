@@ -6,9 +6,16 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Compile output of all data provider projects except JSON files -->
-        <DistFiles Include="$(DataDir)Smartstore.Data.*\bin\$(Configuration)\*" Exclude="**\*.json" />
+        <ProjectReference Include="$(DataDir)Smartstore.Data.Sqlite\Smartstore.Data.Sqlite.csproj"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
+
+    <!-- Evaluate the glob after provider compilation, even on a clean checkout. -->
+    <Target Name="CollectDataProviders" BeforeTargets="CopyDataProvidersToOutput;PublishDataProviders">
+        <ItemGroup>
+            <DistFiles Include="$(DataDir)Smartstore.Data.*\bin\$(Configuration)\*" Exclude="**\*.json" />
+        </ItemGroup>
+    </Target>
 
     <Target Name="CopyDataProvidersToOutput" AfterTargets="Build">
         <Copy SourceFiles="@(DistFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
