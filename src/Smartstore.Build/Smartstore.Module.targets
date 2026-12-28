@@ -1,6 +1,8 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     
 	<ItemGroup>
+		<ProjectReference Include="$(MSBuildThisFileDirectory)Smartstore.ModuleBuilder/src/Smartstore.ModuleBuilder.csproj"
+			ReferenceOutputAssembly="false" PrivateAssets="all" />
 		<BuildModule Include="$(MSBuildProjectDirectory)\..\..\Smartstore.Build\Smartstore.ModuleBuilder\Smartstore.BuildModule.proj" />
 	</ItemGroup>
 
