@@ -4,6 +4,43 @@
 > Training starts from [Smartstore 6.4.0](https://github.com/smartstore/Smartstore/releases/tag/6.4.0). Keep `main` clean and follow the [training workflow](CONTRIBUTING.md) for every exercise.
 > Never commit proprietary QT documentation, instructor answer keys, credentials, or completed exercise solutions.
 
+## Run the training store
+
+Use Git, a stable **.NET 10 SDK** for your CPU and access to NuGet.org. On Apple Silicon choose Arm64 and use a native terminal. Allow several GB of free space for packages and build output. Use a short local path on Windows. No database server, containers, JavaScript toolchain or IDE required.
+
+From PowerShell or a macOS terminal, run the following after the setup PR is merged. During review, add `--branch setup/training-baseline` immediately after `git clone`.
+
+```sh
+git clone https://github.com/phase2interactive/smartstore-training.git
+cd smartstore-training
+dotnet run --file training.cs -- setup
+```
+
+Leave the terminal open. The first run restores packages, builds the solution, installs sample data and restarts the app. Wait for the store URL and allow a little time for the first page to load. Open [the storefront](http://127.0.0.1:5080/) or [administration](http://127.0.0.1:5080/admin). The two lines in `src/Smartstore.Web/App_Data/training-admin.txt` are your local email and random password. Keep this file and all backups private. Stop with Ctrl+C.
+
+Run `dotnet run --file training.cs -- COMMAND` from the repository root. Replace `COMMAND` with one of the following.
+
+| Command | Result |
+| --- | --- |
+| `check` | Show the platform, runtime and selected SDK. Expect 10.x. |
+| `setup` | Build and start. Reuses the existing training database. |
+| `build` | Restore and compile the full solution, including modules and providers. |
+| `run` | Start the last Debug build. Install if this is a new checkout. |
+| `test` | Build and run the automated tests. Stop the store first. |
+| `reset` | With the store stopped, archive the training tenant and login, then install and start a fresh sample store with a new password. |
+
+SQLite lives at `src/Smartstore.Web/App_Data/Tenants/Default/training.db`. Reset keeps old data under `App_Data/training-backup-*`. These folders can be large. Never share them.
+
+**Troubleshooting**
+
+- For SDK errors check `dotnet --list-sdks` and install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). For restore errors check access to `https://api.nuget.org/v3/index.json` and available disk space.
+- For a busy port or locked file, stop other training instances before retrying. For missing modules run `setup` again.
+- If installation was interrupted, keep the old checkout private, inspect `src/Smartstore.Web/App_Data/Logs/install-*.log` locally and start from a fresh clone. Avoid posting logs or installer files.
+
+See [baseline decisions and verification](TRAINING-BASELINE.md) for test results and known warnings. The upstream project documentation follows.
+
+---
+
 <p align="center">
 	<a href="https://www.smartstore.com" target="_blank" rel="noopener noreferrer">
 		<img src="assets/smartstore-icon-whitebg.png" alt="Smartstore" width="120">
