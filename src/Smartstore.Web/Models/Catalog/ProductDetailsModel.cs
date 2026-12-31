@@ -108,6 +108,7 @@ public partial class ProductDetailsModel : EntityModelBase
 
     public string StockAvailability { get; set; }
     public bool IsAvailable { get; set; } = true;
+    public bool HasPurchaseLimit { get; set; }
 
     public bool IsCurrentCustomerRegistered { get; set; }
     public bool DisplayBackInStockSubscription { get; set; }

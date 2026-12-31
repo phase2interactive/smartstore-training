@@ -637,6 +637,16 @@ public partial class Product : EntityWithDiscounts, IAuditable, ISoftDeletable, 
     public int OrderMaximumQuantity { get; set; }
 
     /// <summary>
+    /// Gets or sets the maximum quantity a single customer can buy within <see cref="PurchaseLimitDays"/>. 0 means no limit.
+    /// </summary>
+    public int MaxQuantityPerCustomer { get; set; }
+
+    /// <summary>
+    /// Gets or sets the length of the purchase limit window in days.
+    /// </summary>
+    public int PurchaseLimitDays { get; set; }
+
+    /// <summary>
     /// Gets or sets a value by which the product quantity can be changed.
     /// </summary>
     public int QuantityStep { get; set; }

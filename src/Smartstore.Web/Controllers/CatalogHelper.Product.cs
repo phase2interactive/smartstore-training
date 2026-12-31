@@ -1060,6 +1060,7 @@ public partial class CatalogHelper
         var deliveryPresentation = _catalogSettings.DeliveryTimesInProductDetail;
 
         model.IsShippingEnabled = product.IsShippingEnabled;
+        model.HasPurchaseLimit = product.MaxQuantityPerCustomer > 0;
         model.DeliveryTimesPresentation = deliveryPresentation;
         model.DisplayDeliveryTimeAccordingToStock = product.DisplayDeliveryTimeAccordingToStock(_catalogSettings);
 

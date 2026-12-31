@@ -29,6 +29,7 @@ internal class CatalogStarter : StarterBase
     {
         builder.RegisterType<ProductService>().As<IProductService>().InstancePerLifetimeScope();
         builder.RegisterType<ProductTagService>().As<IProductTagService>().InstancePerLifetimeScope();
+        builder.RegisterType<PurchaseLimitService>().As<IPurchaseLimitService>().InstancePerLifetimeScope();
 
         builder.RegisterType<CategoryService>()
             .As<ICategoryService>()

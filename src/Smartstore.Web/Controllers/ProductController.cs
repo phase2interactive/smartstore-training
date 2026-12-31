@@ -49,6 +49,7 @@ public partial class ProductController : PublicController
     private readonly Lazy<IStockSubscriptionService> _stockSubscriptionService;
     private readonly Lazy<IProviderManager> _providerManager;
     private readonly Lazy<ModuleManager> _moduleManager;
+    private readonly Lazy<IPurchaseLimitService> _purchaseLimitService;
 
     public ProductController(
         SmartDbContext db,
@@ -73,7 +74,8 @@ public partial class ProductController : PublicController
         Lazy<IProductAttributeMaterializer> productAttributeMaterializer,
         Lazy<IStockSubscriptionService> stockSubscriptionService,
         Lazy<IProviderManager> providerManager,
-        Lazy<ModuleManager> moduleManager)
+        Lazy<ModuleManager> moduleManager,
+        Lazy<IPurchaseLimitService> purchaseLimitService)
     {
         _db = db;
         _webHelper = webHelper;
@@ -98,6 +100,7 @@ public partial class ProductController : PublicController
         _stockSubscriptionService = stockSubscriptionService;
         _providerManager = providerManager;
         _moduleManager = moduleManager;
+        _purchaseLimitService = purchaseLimitService;
     }
 
     #region Products
@@ -327,6 +330,31 @@ public partial class ProductController : PublicController
         }
 
         return new JsonResult(new { content });
+    }
+
+    /// <summary>
+    /// AJAX. Gets a message with the quantity that a customer can still buy of a product with a purchase limit.
+    /// </summary>
+    public async Task<IActionResult> PurchaseLimit(int productId, int customerId, CancellationToken cancelToken)
+    {
+        var product = await _db.Products.FindByIdAsync(productId, false, cancelToken);
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        var status = await _purchaseLimitService.Value.GetStatusAsync(
+            product,
+            customerId,
+            Services.StoreContext.CurrentStore.Id,
+            cancelToken);
+
+        return Json(new
+        {
+            message = status == null
+                ? null
+                : T("Products.PurchaseLimitRemaining", status.MaxQuantity, status.Days, status.RemainingQuantity).ToString()
+        });
     }
 
     /// <summary>

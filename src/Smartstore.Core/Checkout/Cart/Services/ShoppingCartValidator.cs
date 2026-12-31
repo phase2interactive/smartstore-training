@@ -34,6 +34,7 @@ public partial class ShoppingCartValidator : IShoppingCartValidator
     private readonly IRuleProviderFactory _ruleProviderFactory;
     private readonly ProductUrlHelper _productUrlHelper;
     private readonly IEventPublisher _eventPublisher;
+    private readonly IPurchaseLimitService _purchaseLimitService;
 
     public ShoppingCartValidator(
         SmartDbContext db,
@@ -49,7 +50,8 @@ public partial class ShoppingCartValidator : IShoppingCartValidator
         ICheckoutAttributeMaterializer checkoutAttributeMaterializer,
         IRuleProviderFactory ruleProviderFactory,
         ProductUrlHelper productUrlHelper,
-        IEventPublisher eventPublisher)
+        IEventPublisher eventPublisher,
+        IPurchaseLimitService purchaseLimitService)
     {
         _db = db;
         _aclService = aclService;
@@ -65,6 +67,7 @@ public partial class ShoppingCartValidator : IShoppingCartValidator
         _ruleProviderFactory = ruleProviderFactory;
         _productUrlHelper = productUrlHelper;
         _eventPublisher = eventPublisher;
+        _purchaseLimitService = purchaseLimitService;
     }
 
     public Localizer T { get; set; } = NullLocalizer.Instance;
@@ -229,6 +232,7 @@ public partial class ShoppingCartValidator : IShoppingCartValidator
         await this.ValidateProductAttributesAsync(cartItem, cartItems, warnings);
 
         ValidateGiftCardInfo(cartItem.Product, cartItem.AttributeSelection, warnings);
+        await ValidatePurchaseLimitAsync(ctx, cartItem, cartItems, warnings);
 
         // Bundle and bundle items (child items) warnings.
         if (ctx.BundleItem != null || !ctx.ChildItems.IsNullOrEmpty())
@@ -243,6 +247,40 @@ public partial class ShoppingCartValidator : IShoppingCartValidator
         ctx.Warnings.AddRange(warnings);
 
         return warnings.Count == 0;
+    }
+
+    protected virtual async Task ValidatePurchaseLimitAsync(
+        AddToCartContext ctx,
+        ShoppingCartItem cartItem,
+        IEnumerable<OrganizedShoppingCartItem> cartItems,
+        IList<string> warnings)
+    {
+        var product = cartItem.Product;
+        if (product == null || cartItem.ShoppingCartType != ShoppingCartType.ShoppingCart || cartItem.BundleItemId > 0)
+        {
+            return;
+        }
+
+        // INFO: the customer is not assigned to the context during checkout.
+        var customerId = cartItem.Customer?.Id ?? cartItem.CustomerId;
+        var storeId = ctx.StoreId ?? _storeContext.CurrentStore.Id;
+
+        var status = await _purchaseLimitService.GetStatusAsync(product, customerId, storeId);
+        if (status == null)
+        {
+            return;
+        }
+
+        // Variants of a product are separate cart items but share one limit.
+        var quantityInCart = cartItem.Quantity + cartItems
+            .Select(x => x.Item)
+            .Where(x => x.ProductId == product.Id && x.BundleItemId is null or 0 && x.Id != cartItem.Id)
+            .Sum(x => x.Quantity);
+
+        if (quantityInCart > status.RemainingQuantity)
+        {
+            warnings.Add(T("ShoppingCart.PurchaseLimitExceeded", status.MaxQuantity, status.Days, status.PurchasedQuantity, status.RemainingQuantity));
+        }
     }
 
     public virtual bool ValidateItemsMaximumCartQuantity(ShoppingCartType cartType, int cartItemsCount, IList<string> warnings)
