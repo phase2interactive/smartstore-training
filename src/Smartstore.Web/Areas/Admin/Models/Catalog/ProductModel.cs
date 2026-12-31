@@ -192,6 +192,12 @@ public class ProductModel : ProductOverviewModel, ILocalizedModel<ProductLocaliz
     [LocalizedDisplay("*OrderMaximumQuantity")]
     public int OrderMaximumQuantity { get; set; }
 
+    [LocalizedDisplay("*MaxQuantityPerCustomer")]
+    public int MaxQuantityPerCustomer { get; set; }
+
+    [LocalizedDisplay("*PurchaseLimitDays")]
+    public int PurchaseLimitDays { get; set; }
+
     [LocalizedDisplay("*QuantityStep")]
     public int QuantityStep { get; set; }
 
@@ -697,6 +703,8 @@ public partial class ProductModelValidator : SmartValidator<ProductModel>
         {
             RuleFor(x => x.OrderMinimumQuantity).GreaterThan(0); // dont't remove "Admin.Validation.ValueGreaterZero" resource. It is used elsewhere.
             RuleFor(x => x.OrderMaximumQuantity).GreaterThan(0);
+            RuleFor(x => x.MaxQuantityPerCustomer).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.PurchaseLimitDays).InclusiveBetween(1, 365).When(x => x.MaxQuantityPerCustomer > 0);
         });
 
         // validate PAnGV

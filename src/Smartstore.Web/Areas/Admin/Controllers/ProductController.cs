@@ -2242,6 +2242,8 @@ public partial class ProductController : AdminController
         p.AllowBackInStockSubscriptions = m.AllowBackInStockSubscriptions;
         p.OrderMinimumQuantity = m.OrderMinimumQuantity;
         p.OrderMaximumQuantity = m.OrderMaximumQuantity;
+        p.MaxQuantityPerCustomer = m.MaxQuantityPerCustomer;
+        p.PurchaseLimitDays = m.PurchaseLimitDays;
         p.QuantityStep = m.QuantityStep;
         p.HideQuantityControl = m.HideQuantityControl;
         p.AllowedQuantities = m.AllowedQuantities;

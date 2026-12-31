@@ -42,6 +42,8 @@
         </div>
     }
 
+    <div sm-if="Model.HasPurchaseLimit" class="alert alert-info pd-purchase-limit d-none" data-url="@Url.Action("PurchaseLimit", "Product", new { productId = Model.Id, customerId = WorkContext.CurrentCustomer.Id })"></div>
+
     <div class="pd-offer-actions-container" data-partial="OfferActions">
         @{
             var dataDictAddToCart = new ViewDataDictionary(ViewData);
@@ -56,6 +58,16 @@
 <zone name="productdetail_offer_after" />
 
 <script sm-target-zone="scripts" sm-minify="true" data-origin="product-detail-offer">
+    // Show how many units the customer can still buy
+    $('.pd-purchase-limit').each(function () {
+        const el = $(this);
+        $.getJSON(el.data('url'), function (response) {
+            if (response.message) {
+                el.text(response.message).removeClass('d-none');
+            }
+        });
+    });
+
     // Ask question
     $(document).on('click', '.action-ask-question', function (e) {
         e.preventDefault();
